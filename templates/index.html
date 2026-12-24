@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Financial Advisor (hackathon demo)</title>
+<style>
+  body{font:15px/1.5 system-ui,sans-serif;background:#f3f4f6;color:#1d2730;margin:0;padding:24px}
+  main{max-width:1000px;margin:auto;background:#fff;padding:24px 28px;border-radius:10px}
+  h1{margin:0} .note{color:#8a4b00;margin:4px 0 18px}
+  form{display:flex;gap:8px;margin:10px 0}
+  input[type=text]{flex:1;padding:9px 12px;border:1px solid #c6cdd4;border-radius:6px;font:inherit}
+  button{padding:9px 16px;border:0;border-radius:6px;background:#1456a0;color:#fff;font:inherit;cursor:pointer}
+  table{width:100%;border-collapse:collapse;margin:8px 0 20px;font-size:14px}
+  th,td{text-align:left;padding:5px 8px;border-bottom:1px solid #e3e7ea}
+  .alert{color:#a81d1d;font-weight:600}
+</style>
+</head>
+<body>
+<main>
+  <h1>Smart Financial Advisor</h1>
+  <p class="note">Hackathon demo on synthetic data. It only looks up and checks transactions. It gives no financial advice.</p>
+
+  <form method="get" action="/">
+    <input type="text" name="q" value="{{ query }}" maxlength="300" placeholder="failed refunds at Z Mall" aria-label="Question">
+    <button>Find transactions</button>
+  </form>
+  <form method="get" action="/">
+    <input type="hidden" name="check" value="1">
+    <button>Run anomaly checks</button>
+  </form>
+
+  {% macro table(rows) %}
+  <table>
+    <tr>{% for c in columns %}<th>{{ c.replace("_", " ") }}</th>{% endfor %}</tr>
+    {% for r in rows %}<tr>{% for c in columns %}<td>{{ r[c] }}</td>{% endfor %}</tr>{% endfor %}
+  </table>
+  {% endmacro %}
+
+  {% if results is defined %}
+    <h2>Closest transactions</h2>
+    <p>Filters taken from the question: {% for k, v in filters.items() %}<b>{{ v }}</b> {% else %}none{% endfor %}</p>
+    {% if results %}{{ table(results) }}{% else %}<p>Nothing matches those filters.</p>{% endif %}
+  {% endif %}
+
+  {% if failures is defined %}
+    <h2>Failed transactions, last 7 days of the data</h2>
+    <table>
+      <tr><th>mall</th><th>transactions</th><th>failed</th><th>rate</th></tr>
+      {% for f in failures %}
+      <tr {% if f.alert %}class="alert"{% endif %}><td>{{ f.mall }}</td><td>{{ f.transactions }}</td><td>{{ f.failed }}</td><td>{{ f.rate }}%</td></tr>
+      {% endfor %}
+    </table>
+    <h2>Unusual amounts ({{ unusual_total }} found, largest 10)</h2>
+    {{ table(unusual) }}
+  {% endif %}
+</main>
+</body>
+</html>

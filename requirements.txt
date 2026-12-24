@@ -1,0 +1,7 @@
+faiss-cpu==1.11.0
+flask==3.0.3
+numpy==2.4.4
+pandas==2.3.3
+pytest==8.4.2
+sentence-transformers==4.1.0
+torch==2.7.1
